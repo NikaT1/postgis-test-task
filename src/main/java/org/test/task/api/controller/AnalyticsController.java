@@ -1,6 +1,9 @@
 package org.test.task.api.controller;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -24,17 +27,12 @@ public class AnalyticsController {
 
     @GetMapping("/search-nearby")
     public Page<NearbyPlaceDto> searchNearby(
-            @RequestParam double lat,
-            @RequestParam double lon,
-            @RequestParam double radius,
+            @RequestParam @Min(-90) @Max(90) double lat,
+            @RequestParam @Min(-180) @Max(180) double lon,
+            @RequestParam @Positive double radius,
             @RequestParam(required = false) PlaceType type,
-            @RequestParam(defaultValue = "0") int offset,
-            @RequestParam(defaultValue = "20") int limit) {
-
-        if (lat < -90 || lat > 90) throw new IllegalArgumentException("lat must be between -90 and 90");
-        if (lon < -180 || lon > 180) throw new IllegalArgumentException("lon must be between -180 and 180");
-        if (radius <= 0) throw new IllegalArgumentException("radius must be positive");
-
+            @RequestParam(defaultValue = "0") @Min(0) int offset,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit) {
         Pageable pageable = PageRequest.of(offset / limit, limit);
         return analyticsService.searchNearby(lat, lon, radius, type, pageable);
     }

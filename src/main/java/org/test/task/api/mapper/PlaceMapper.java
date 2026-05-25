@@ -7,8 +7,6 @@ import org.test.task.db.model.Place;
 @UtilityClass
 public class PlaceMapper {
 
-
-
     public static PlaceResponseDto toPlaceResponseDto(Place place) {
         return new PlaceResponseDto(
                 place.getId(),
