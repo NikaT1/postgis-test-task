@@ -13,6 +13,7 @@ import org.test.task.constants.enums.PlaceType;
 import org.test.task.db.model.Place;
 import org.test.task.db.repository.PlaceRepository;
 import org.test.task.domain.service.GeoAnalyticsService;
+import org.test.task.domain.service.geometry.GeometryService;
 
 import java.util.List;
 
@@ -20,14 +21,14 @@ import java.util.List;
 @RequiredArgsConstructor
 public class GeoAnalyticsServiceImpl implements GeoAnalyticsService {
     private final PlaceRepository placeRepository;
-    private final GeometryFactory geometryFactory = new GeometryFactory(new PrecisionModel(), 4326);
+    private final GeometryService geometryService;
 
     @PersistenceContext
     private EntityManager entityManager;
 
     @Override
     public Page<NearbyPlaceDto> searchNearby(double lat, double lon, double radiusMeters, PlaceType type, Pageable pageable) {
-        Point center = geometryFactory.createPoint(new Coordinate(lon, lat));
+        Point center = geometryService.createPoint(lon, lat);
         Page<Object[]> results = placeRepository.findWithinRadius(center, radiusMeters, type, pageable);
         return results.map(row -> {
             Place p = (Place) row[0];

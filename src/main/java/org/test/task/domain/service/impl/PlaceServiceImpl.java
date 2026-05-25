@@ -1,10 +1,7 @@
 package org.test.task.domain.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import org.locationtech.jts.geom.Coordinate;
-import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.Point;
-import org.locationtech.jts.geom.PrecisionModel;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -15,20 +12,21 @@ import org.test.task.api.dto.PlaceUpdateDto;
 import org.test.task.db.model.Place;
 import org.test.task.db.repository.PlaceRepository;
 import org.test.task.domain.service.PlaceService;
-import org.test.task.domain.service.impl.updater.PlaceUpdateExecutor;
+import org.test.task.domain.service.geometry.GeometryService;
+import org.test.task.domain.service.updater.PlaceUpdateExecutor;
 
 import static org.test.task.domain.mapper.PlaceMapper.toPlace;
 
 @Service
 @RequiredArgsConstructor
 public class PlaceServiceImpl implements PlaceService {
-    private final GeometryFactory geometryFactory = new GeometryFactory(new PrecisionModel(), 4326);
+    private final GeometryService geometryService;
     private final PlaceRepository placeRepository;
     private final PlaceUpdateExecutor placeUpdateExecutor;
 
     @Override
     public Place create(PlaceCreateDto dto) {
-        Point point = geometryFactory.createPoint(new Coordinate(dto.getLon(), dto.getLat()));
+        Point point = geometryService.createPoint(dto.getLon(), dto.getLat());
         Place place = toPlace(dto, point);
         return placeRepository.save(place);
     }

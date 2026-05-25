@@ -1,4 +1,4 @@
-package org.test.task.domain.service.impl.updater;
+package org.test.task.domain.service.updater;
 
 import org.test.task.api.dto.PlaceUpdateDto;
 import org.test.task.db.model.Place;

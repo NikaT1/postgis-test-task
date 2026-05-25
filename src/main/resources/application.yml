@@ -10,3 +10,6 @@ spring:
       hibernate:
         dialect: org.hibernate.spatial.dialect.postgis.PostgisDialect
     show-sql: true
+
+app:
+  srid: 4326
