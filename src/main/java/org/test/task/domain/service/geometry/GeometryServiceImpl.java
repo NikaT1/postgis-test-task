@@ -3,7 +3,6 @@ package org.test.task.domain.service.geometry;
 import lombok.RequiredArgsConstructor;
 import org.locationtech.jts.geom.*;
 import org.springframework.stereotype.Component;
-import org.test.task.api.dto.PolygonPoint;
 
 import java.util.ArrayList;
 import java.util.List;

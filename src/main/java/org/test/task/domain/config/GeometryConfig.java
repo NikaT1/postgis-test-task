@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class GeometryConfig {
 
-    @Value("app.srid")
+    @Value("${app.srid:4326}")
     private Integer srid;
 
     @Bean

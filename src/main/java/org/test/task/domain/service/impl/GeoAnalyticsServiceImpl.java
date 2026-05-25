@@ -28,7 +28,7 @@ public class GeoAnalyticsServiceImpl implements GeoAnalyticsService {
     public Page<NearbyPlaceDto> searchNearby(double lat, double lon, double radiusMeters,
                                              PlaceType type, Pageable pageable) {
         Point center = geometryService.createPoint(lon, lat);
-        Page<Object[]> results = placeRepository.findWithinRadius(center, radiusMeters, type, pageable);
+        Page<Object[]> results = placeRepository.findWithinRadius(center.toText(), radiusMeters, type.name(), pageable);
         return results.map(row -> {
             Place place = (Place) row[0];
             double distance = (double) row[1];
@@ -39,6 +39,6 @@ public class GeoAnalyticsServiceImpl implements GeoAnalyticsService {
     @Override
     public List<Place> findInsidePolygon(List<PolygonPoint> polygonPoints) {
         Polygon polygon = geometryService.createPolygon(toCoordinates(polygonPoints));
-        return placeRepository.findInsidePolygon(polygon);
+        return placeRepository.findInsidePolygon(polygon.toText());
     }
 }
