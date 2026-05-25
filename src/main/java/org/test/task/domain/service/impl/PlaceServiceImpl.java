@@ -22,6 +22,7 @@ public class PlaceServiceImpl implements PlaceService {
     private final PlaceRepository placeRepository;
     private final GeometryFactory geometryFactory = new GeometryFactory(new PrecisionModel(), 4326);
 
+    @Override
     public Place create(PlaceCreateDto dto) {
         Point point = geometryFactory.createPoint(new Coordinate(dto.getLon(), dto.getLat()));
         Place place = new Place();
@@ -32,15 +33,18 @@ public class PlaceServiceImpl implements PlaceService {
         return placeRepository.save(place);
     }
 
+    @Override
     public Page<Place> getAll(Pageable pageable) {
         return placeRepository.findAll(pageable);
     }
 
+    @Override
     public Place getById(Long id) {
         return placeRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Place not found"));
     }
 
+    @Override
     public Place update(Long id, PlaceUpdateDto dto) {
         Place place = getById(id);
         if (dto.getName() != null) place.setName(dto.getName());
@@ -55,6 +59,7 @@ public class PlaceServiceImpl implements PlaceService {
         return placeRepository.save(place);
     }
 
+    @Override
     public void delete(Long id) {
         placeRepository.deleteById(id);
     }
