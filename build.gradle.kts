@@ -24,6 +24,11 @@ dependencies {
     implementation("org.hibernate.orm:hibernate-spatial:6.4.4.Final")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.3.0")
 
+    compileOnly("org.projectlombok:lombok:1.18.30")
+    annotationProcessor("org.projectlombok:lombok:1.18.30")
+    testCompileOnly("org.projectlombok:lombok:1.18.30")
+    testAnnotationProcessor("org.projectlombok:lombok:1.18.30")
+
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.testcontainers:postgresql:1.19.3")
     testImplementation("org.testcontainers:testcontainers:1.19.3")
