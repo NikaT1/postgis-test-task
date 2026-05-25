@@ -1,14 +1,12 @@
 package org.test.task.domain.service.impl;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.Query;
 import lombok.RequiredArgsConstructor;
 import org.locationtech.jts.geom.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.test.task.api.dto.NearbyPlaceDto;
+import org.test.task.api.dto.PolygonPoint;
 import org.test.task.constants.enums.PlaceType;
 import org.test.task.db.model.Place;
 import org.test.task.db.repository.PlaceRepository;
@@ -17,44 +15,30 @@ import org.test.task.domain.service.geometry.GeometryService;
 
 import java.util.List;
 
+import static org.test.task.domain.mapper.PlaceMapper.toCoordinates;
+import static org.test.task.domain.mapper.PlaceMapper.toNearbyDto;
+
 @Service
 @RequiredArgsConstructor
 public class GeoAnalyticsServiceImpl implements GeoAnalyticsService {
     private final PlaceRepository placeRepository;
     private final GeometryService geometryService;
 
-    @PersistenceContext
-    private EntityManager entityManager;
-
     @Override
-    public Page<NearbyPlaceDto> searchNearby(double lat, double lon, double radiusMeters, PlaceType type, Pageable pageable) {
+    public Page<NearbyPlaceDto> searchNearby(double lat, double lon, double radiusMeters,
+                                             PlaceType type, Pageable pageable) {
         Point center = geometryService.createPoint(lon, lat);
         Page<Object[]> results = placeRepository.findWithinRadius(center, radiusMeters, type, pageable);
         return results.map(row -> {
-            Place p = (Place) row[0];
-            double dist = (Double) row[1];
-            return new NearbyPlaceDto(p.getId(), p.getName(), p.getType(), p.getDescription(),
-                    p.getLocation().getY(), p.getLocation().getX(), dist);
+            Place place = (Place) row[0];
+            double distance = (double) row[1];
+            return toNearbyDto(place, distance);
         });
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public List<Place> findInsidePolygon(List<List<Double>> polygonCoords) {
-        if (polygonCoords.size() < 3) {
-            throw new IllegalArgumentException("Polygon must have at least 3 points");
-        }
-        StringBuilder wkt = new StringBuilder("POLYGON((");
-        for (List<Double> coord : polygonCoords) {
-            wkt.append(coord.get(0)).append(" ").append(coord.get(1)).append(",");
-        }
-        List<Double> first = polygonCoords.get(0);
-        wkt.append(first.get(0)).append(" ").append(first.get(1)).append("))");
-        String polygonWKT = wkt.toString();
-
-        Query query = entityManager.createNativeQuery(
-            "SELECT * FROM places WHERE ST_Within(location, ST_GeomFromText(:polygon, 4326))", Place.class);
-        query.setParameter("polygon", polygonWKT);
-        return query.getResultList();
+    public List<Place> findInsidePolygon(List<PolygonPoint> polygonPoints) {
+        Polygon polygon = geometryService.createPolygon(toCoordinates(polygonPoints));
+        return placeRepository.findInsidePolygon(polygon);
     }
 }
