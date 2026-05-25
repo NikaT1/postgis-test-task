@@ -1,26 +1,48 @@
 package org.test.task.api.controller;
 
+import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.test.task.domain.exception.PlaceNotFoundException;
 
+import java.util.List;
 import java.util.Map;
 
-@ControllerAdvice
+@RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, String> handleValidation(MethodArgumentNotValidException ex) {
-        String errorMessage = ex.getBindingResult().getAllErrors().getFirst().getDefaultMessage();
-        return Map.of("error", errorMessage);
+    public Map<String, List<ValidationError>> handleValidation(MethodArgumentNotValidException ex) {
+        List<ValidationError> errors = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> new ValidationError(error.getField(), error.getDefaultMessage()))
+                .toList();
+        return Map.of("errors", errors);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, List<ValidationError>> handleConstraintViolation(ConstraintViolationException ex) {
+        List<ValidationError> errors = ex.getConstraintViolations().stream()
+                .map(violation -> {
+                    String field = extractFieldName(violation);
+                    return new ValidationError(field, violation.getMessage());
+                })
+                .toList();
+        return Map.of("errors", errors);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> handleIllegalArg(IllegalArgumentException ex) {
+        return Map.of("error", ex.getMessage());
+    }
+
+    @ExceptionHandler(PlaceNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, String> handleNotFoundException(PlaceNotFoundException ex) {
         return Map.of("error", ex.getMessage());
     }
 
@@ -30,16 +52,13 @@ public class GlobalExceptionHandler {
         return Map.of("error", "Internal server error: " + ex.getMessage());
     }
 
-    @ExceptionHandler(ConstraintViolationException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, String> handleConstraintViolation(ConstraintViolationException ex) {
-        String errorMessage = ex.getConstraintViolations().iterator().next().getMessage();
-        return Map.of("error", errorMessage);
+    private String extractFieldName(ConstraintViolation<?> violation) {
+        String propertyPath = violation.getPropertyPath().toString();
+        String[] parts = propertyPath.split("\\.");
+        return parts[parts.length - 1];
     }
 
-    @ExceptionHandler(PlaceNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public Map<String, String> handleNotFoundException(PlaceNotFoundException ex) {
-        return Map.of("error", ex.getMessage());
+    public record ValidationError(String field, String message) {
     }
+
 }
