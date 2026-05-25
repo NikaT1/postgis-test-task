@@ -9,5 +9,5 @@ import java.util.List;
 public class PolygonCheckRequest {
     @NotNull
     @Size(min = 3)
-    private List<List<Double>> polygon; // список [lon, lat]
+    private List<List<Double>> polygon;
 }
