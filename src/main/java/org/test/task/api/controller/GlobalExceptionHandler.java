@@ -4,6 +4,7 @@ import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
+import org.test.task.domain.exception.PlaceNotFoundException;
 
 import java.util.Map;
 
@@ -23,7 +24,7 @@ public class GlobalExceptionHandler {
         return Map.of("error", ex.getMessage());
     }
 
-    @ExceptionHandler(Exception.class)
+    @ExceptionHandler({Exception.class})
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public Map<String, String> handleGeneric(Exception ex) {
         return Map.of("error", "Internal server error: " + ex.getMessage());
@@ -34,5 +35,11 @@ public class GlobalExceptionHandler {
     public Map<String, String> handleConstraintViolation(ConstraintViolationException ex) {
         String errorMessage = ex.getConstraintViolations().iterator().next().getMessage();
         return Map.of("error", errorMessage);
+    }
+
+    @ExceptionHandler(PlaceNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, String> handleNotFoundException(PlaceNotFoundException ex) {
+        return Map.of("error", ex.getMessage());
     }
 }

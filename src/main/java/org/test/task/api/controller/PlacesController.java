@@ -1,6 +1,8 @@
 package org.test.task.api.controller;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -30,8 +32,10 @@ public class PlacesController {
     }
 
     @GetMapping
-    public Page<PlaceResponseDto> list(@RequestParam(defaultValue = "0") int offset,
-                                       @RequestParam(defaultValue = "20") int limit) {
+    public Page<PlaceResponseDto> list(
+            @RequestParam(defaultValue = "0") @Min(0) int offset,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit) {
+
         Pageable pageable = PageRequest.of(offset / limit, limit);
         return placeService.getAll(pageable).map(PlaceMapper::toPlaceResponseDto);
     }

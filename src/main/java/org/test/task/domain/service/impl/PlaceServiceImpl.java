@@ -11,6 +11,7 @@ import org.test.task.api.dto.PlaceCreateDto;
 import org.test.task.api.dto.PlaceUpdateDto;
 import org.test.task.db.model.Place;
 import org.test.task.db.repository.PlaceRepository;
+import org.test.task.domain.exception.PlaceNotFoundException;
 import org.test.task.domain.service.PlaceService;
 import org.test.task.domain.service.geometry.GeometryService;
 import org.test.task.domain.service.updater.PlaceUpdateExecutor;
@@ -39,7 +40,7 @@ public class PlaceServiceImpl implements PlaceService {
     @Override
     public Place getById(Long id) {
         return placeRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Place not found"));
+                .orElseThrow(() -> new PlaceNotFoundException(id));
     }
 
     @Override
