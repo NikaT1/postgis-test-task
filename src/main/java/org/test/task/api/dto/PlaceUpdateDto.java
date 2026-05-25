@@ -3,9 +3,11 @@ package org.test.task.api.dto;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import lombok.Data;
+import org.test.task.api.validation.annotation.LocationConsistency;
 import org.test.task.constants.enums.PlaceType;
 
 @Data
+@LocationConsistency
 public class PlaceUpdateDto {
     private String name;
     private PlaceType type;
