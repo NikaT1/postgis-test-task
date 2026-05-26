@@ -25,8 +25,8 @@ public class GeometryServiceImpl implements GeometryService {
         }
 
         List<Coordinate> closed = new ArrayList<>(coordinates);
-        if (!closed.get(0).equals(closed.get(closed.size() - 1))) {
-            closed.add(closed.get(0));
+        if (!closed.getFirst().equals(closed.getLast())) {
+            closed.add(closed.getFirst());
         }
         LinearRing ring = geometryFactory.createLinearRing(closed.toArray(new Coordinate[0]));
         return geometryFactory.createPolygon(ring);

@@ -5,6 +5,7 @@ import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.test.task.domain.exception.PlaceNotFoundException;
 
 import java.util.List;
@@ -18,6 +19,21 @@ public class GlobalExceptionHandler {
     public Map<String, List<ValidationError>> handleValidation(MethodArgumentNotValidException ex) {
         List<ValidationError> errors = ex.getBindingResult().getFieldErrors().stream()
                 .map(error -> new ValidationError(error.getField(), error.getDefaultMessage()))
+                .toList();
+        return Map.of("errors", errors);
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, List<ValidationError>> handleHandlerMethodValidation(HandlerMethodValidationException ex) {
+        List<ValidationError> errors = ex.getAllValidationResults().stream()
+                .flatMap(result -> result.getResolvableErrors().stream())
+                .map(error -> {
+                    String field = error.getCodes() != null && error.getCodes().length > 0
+                            ? error.getCodes()[1].split("\\.")[1]
+                            : "parameter";
+                    return new ValidationError(field, error.getDefaultMessage());
+                })
                 .toList();
         return Map.of("errors", errors);
     }
